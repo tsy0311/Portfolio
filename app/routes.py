@@ -1,7 +1,8 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import current_app, Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from .models import db, User, Project, BlogPost, Contact
+from .featured import FEATURED
 from .forms import LoginForm, RegistrationForm, ProjectForm, BlogPostForm, ContactForm
 
 main = Blueprint('main', __name__)
@@ -10,7 +11,7 @@ admin = Blueprint('admin', __name__)
 
 @main.route('/')
 def home():
-    return render_template('home.html')
+    return render_template('home.html', featured=FEATURED)
 
 @main.route('/about')
 def about():
@@ -19,7 +20,7 @@ def about():
 @main.route('/projects')
 def projects():
     projects = Project.query.order_by(Project.created_at.desc()).all()
-    return render_template('projects.html', projects=projects)
+    return render_template('projects.html', featured=FEATURED, projects=projects)
 
 @main.route('/blog')
 def blog():
@@ -61,6 +62,10 @@ def logout():
 
 @auth.route('/register', methods=['GET', 'POST'])
 def register():
+    # Only the very first account may self-register (it becomes the admin), unless ALLOW_REGISTRATION=1.
+    if User.query.count() > 0 and not current_app.config.get('ALLOW_REGISTRATION'):
+        flash('Registration is closed.', 'warning')
+        return redirect(url_for('auth.login'))
     form = RegistrationForm()
     if form.validate_on_submit():
         user = User(username=form.username.data, email=form.email.data)
