@@ -1,8 +1,10 @@
-from flask import current_app, Blueprint, render_template, redirect, url_for, flash, request
+from flask import current_app, Blueprint, render_template, redirect, url_for, flash, request, abort
+from flask import session
 from flask_login import login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from .models import db, User, Project, BlogPost, Contact
 from .featured import FEATURED
+from .security import admin_required, login_limiter, contact_limiter, client_ip
 from .forms import LoginForm, RegistrationForm, ProjectForm, BlogPostForm, ContactForm
 
 main = Blueprint('main', __name__)
@@ -30,7 +32,12 @@ def blog():
 @main.route('/contact', methods=['GET', 'POST'])
 def contact():
     form = ContactForm()
+    if request.method == 'POST' and (form.website.data or contact_limiter.blocked(client_ip())):
+        # honeypot filled (bot) or too many messages: pretend success, store nothing
+        flash('Your message has been sent!', 'success')
+        return redirect(url_for('main.contact'))
     if form.validate_on_submit():
+        contact_limiter.hit(client_ip())
         new_contact = Contact(name=form.name.data, email=form.email.data, message=form.message.data)
         db.session.add(new_contact)
         db.session.commit()
@@ -40,21 +47,27 @@ def contact():
 
 @main.route('/chatbot')
 def chatbot():
-    return render_template('chatbot.html')
+    # Placeholder until the chatbot is live
+    return redirect(url_for('main.contact'))
 
 @auth.route('/login', methods=['GET', 'POST'])
 def login():
     form = LoginForm()
+    ip = client_ip()
+    if request.method == 'POST' and login_limiter.blocked(ip):
+        abort(429)
     if form.validate_on_submit():
         user = User.query.filter_by(username=form.username.data).first()
         if user and user.check_password(form.password.data):
+            login_limiter.reset(ip)
+            session.clear()  # new session on login (prevents session fixation)
             login_user(user)
             return redirect(url_for('admin.dashboard'))
-        else:
-            flash('Invalid username or password', 'error')
+        login_limiter.hit(ip)
+        flash('Invalid username or password', 'danger')
     return render_template('auth/login.html', form=form)
 
-@auth.route('/logout')
+@auth.route('/logout', methods=['POST'])
 @login_required
 def logout():
     logout_user()
@@ -77,14 +90,14 @@ def register():
     return render_template('auth/register.html', form=form)
 
 @admin.route('/dashboard')
-@login_required
+@admin_required
 def dashboard():
     projects = Project.query.all()
     posts = BlogPost.query.all()
     return render_template('admin/dashboard.html', projects=projects, posts=posts)
 
 @admin.route('/add_project', methods=['GET', 'POST'])
-@login_required
+@admin_required
 def add_project():
     form = ProjectForm()
     if form.validate_on_submit():
@@ -98,7 +111,7 @@ def add_project():
     return render_template('admin/add_project.html', form=form)
 
 @admin.route('/add_post', methods=['GET', 'POST'])
-@login_required
+@admin_required
 def add_post():
     form = BlogPostForm()
     if form.validate_on_submit():
