@@ -16,6 +16,7 @@
         {{ form.message.label(class="form-label") }}
         {{ form.message(class="form-control", rows=5) }}
     </div>
+    <div style="position:absolute;left:-9999px" aria-hidden="true">{{ form.website(tabindex='-1', autocomplete='off') }}</div>
     {{ form.submit(class="btn btn-primary") }}
 </form>
 {% endblock %}

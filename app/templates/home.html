@@ -1,11 +1,23 @@
 {% extends "base.html" %}
-
 {% block content %}
-<div class="jumbotron">
-    <h1 class="display-4">Welcome to My Portfolio</h1>
-    <p class="lead">I'm a computer science graduate who seek passion on Aritificial Intelligence and Machine Learning Knowledge</p>
-    <hr class="my-4">
-    <p>Lets go through with who am I.</p>
-    <a class="btn btn-primary btn-lg" href="{{ url_for('main.projects') }}" role="button">View Projects</a>
-</div>
+<section class="hero">
+  <p class="kicker">Teo Say Yong · ADS · Subang Jaya, Malaysia</p>
+  <h1>I build offline-first apps, AI tools and the hardware they talk to.</h1>
+  <p class="lead">Computer Science graduate (Heriot-Watt Malaysia), now on Taylor's Master of Applied Computing. Co-founder of a car-detailing business, so I build for real users with real constraints.</p>
+  <div class="cta"><a class="btn btn-dark btn-lg" href="{{ url_for('main.projects') }}">See projects</a>
+  <a class="btn btn-outline-dark btn-lg" href="{{ url_for('main.contact') }}">Work with me</a></div>
+</section>
+<section>
+  <h2 class="sec">Selected work</h2>
+  <div class="pgrid">
+  {% for p in featured[:4] %}
+    <article class="pcard"><span class="ptag">{{ p.tag }}</span><h3>{{ p.title }}</h3>
+      <p>{{ p.built }}</p><p class="stack">{{ p.stack }}</p></article>
+  {% endfor %}
+  </div>
+</section>
+<section class="skills">
+  <h2 class="sec">What I work with</h2>
+  <p>Python (Flask, Django), JavaScript/TypeScript, React, Flutter/Dart, SQL &amp; NoSQL, YOLOv8 and on-device ML, LLM agents and automation, ESP32/Arduino, UiPath, Azure.</p>
+</section>
 {% endblock %}

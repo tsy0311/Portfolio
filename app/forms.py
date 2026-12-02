@@ -10,12 +10,12 @@ class LoginForm(FlaskForm):
 class RegistrationForm(FlaskForm):
     username = StringField('Username', validators=[DataRequired(), Length(min=2, max=20)])
     email = StringField('Email', validators=[DataRequired(), Email()])
-    password = PasswordField('Password', validators=[DataRequired()])
+    password = PasswordField('Password', validators=[DataRequired(), Length(min=12, message='Use at least 12 characters.')])
     confirm_password = PasswordField('Confirm Password', validators=[DataRequired(), EqualTo('password')])
     submit = SubmitField('Sign Up')
 
 class ProjectForm(FlaskForm):
-    title = StringField('Title', validators=[DataRequired()])
+    title = StringField('Title', validators=[DataRequired(), Length(max=100)])
     description = TextAreaField('Description', validators=[DataRequired()])
     image_url = StringField('Image URL', validators=[Optional(), URL()])
     github_url = StringField('GitHub URL', validators=[Optional(), URL()])
@@ -28,7 +28,8 @@ class BlogPostForm(FlaskForm):
     submit = SubmitField('Add Blog Post')
 
 class ContactForm(FlaskForm):
-    name = StringField('Name', validators=[DataRequired()])
-    email = StringField('Email', validators=[DataRequired(), Email()])
-    message = TextAreaField('Message', validators=[DataRequired()])
+    name = StringField('Name', validators=[DataRequired(), Length(max=64)])
+    email = StringField('Email', validators=[DataRequired(), Email(), Length(max=120)])
+    message = TextAreaField('Message', validators=[DataRequired(), Length(min=10, max=3000)])
+    website = StringField('Website')  # honeypot: hidden from people, bots fill it in
     submit = SubmitField('Send Message')
