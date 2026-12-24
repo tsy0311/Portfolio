@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from .models import db, User, Project, BlogPost, Contact
-from .forms import LoginForm, RegistrationForm, ProjectForm, BlogPostForm, ContactForm
+from .forms import LoginForm, ProjectForm, BlogPostForm, ContactForm
 
 main = Blueprint('main', __name__)
 auth = Blueprint('auth', __name__)
@@ -58,18 +58,6 @@ def login():
 def logout():
     logout_user()
     return redirect(url_for('main.home'))
-
-@auth.route('/register', methods=['GET', 'POST'])
-def register():
-    form = RegistrationForm()
-    if form.validate_on_submit():
-        user = User(username=form.username.data, email=form.email.data)
-        user.set_password(form.password.data)
-        db.session.add(user)
-        db.session.commit()
-        flash('Registration successful!', 'success')
-        return redirect(url_for('auth.login'))
-    return render_template('auth/register.html', form=form)
 
 @admin.route('/dashboard')
 @login_required
