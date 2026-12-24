@@ -1,8 +1,16 @@
-venv/
-.venv/
-__pycache__/
-*.pyc
+# Local data: never commit
 instance/
 *.db
+*.sqlite3
+
+# Environments and secrets
+venv/
+.venv/
 .env
+.env.*
+
+# Python build output
+__pycache__/
+*.py[cod]
+.pytest_cache/
 .nvmrc/

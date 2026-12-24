@@ -1,4 +1,5 @@
 """Security hardening: headers, cookie flags, admin-only access, login rate limiting."""
+import os
 import time
 from functools import wraps
 from collections import defaultdict, deque
@@ -28,17 +29,18 @@ def init_security(app):
         resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         if request.is_secure:
             resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-        if request.path.startswith(("/admin", "/login", "/register")):
+        if request.path.startswith(("/dashboard", "/add_", "/login")):
             resp.headers["Cache-Control"] = "no-store"
         return resp
 
 def admin_required(view):
-    """Only the site owner (the first account, id=1) may use admin pages."""
+    """Only the site owner may use admin pages: the ADMIN_USERNAME account when set."""
     @wraps(view)
     def wrapped(*a, **kw):
         if not current_user.is_authenticated:
             return current_app.login_manager.unauthorized()
-        if current_user.id != 1:
+        owner = os.environ.get('ADMIN_USERNAME', '').strip()
+        if owner and current_user.username != owner:
             abort(403)
         return view(*a, **kw)
     return wrapped

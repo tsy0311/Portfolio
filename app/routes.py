@@ -5,7 +5,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from .models import db, User, Project, BlogPost, Contact
 from .featured import FEATURED
 from .security import admin_required, login_limiter, contact_limiter, client_ip
-from .forms import LoginForm, RegistrationForm, ProjectForm, BlogPostForm, ContactForm
+from .forms import LoginForm, ProjectForm, BlogPostForm, ContactForm
 
 main = Blueprint('main', __name__)
 auth = Blueprint('auth', __name__)
@@ -72,22 +72,6 @@ def login():
 def logout():
     logout_user()
     return redirect(url_for('main.home'))
-
-@auth.route('/register', methods=['GET', 'POST'])
-def register():
-    # Only the very first account may self-register (it becomes the admin), unless ALLOW_REGISTRATION=1.
-    if User.query.count() > 0 and not current_app.config.get('ALLOW_REGISTRATION'):
-        flash('Registration is closed.', 'warning')
-        return redirect(url_for('auth.login'))
-    form = RegistrationForm()
-    if form.validate_on_submit():
-        user = User(username=form.username.data, email=form.email.data)
-        user.set_password(form.password.data)
-        db.session.add(user)
-        db.session.commit()
-        flash('Registration successful!', 'success')
-        return redirect(url_for('auth.login'))
-    return render_template('auth/register.html', form=form)
 
 @admin.route('/dashboard')
 @admin_required
