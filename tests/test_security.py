@@ -96,3 +96,38 @@ def test_env_password_change_rotates_admin_password(make_app):
 def test_partial_admin_env_fails_closed(make_app):
     with pytest.raises(RuntimeError, match='ADMIN_'):
         make_app(SECRET_KEY=TEST_SECRET, ADMIN_USERNAME='owner')
+
+
+@pytest.mark.parametrize('name', ['ADMIN_USERNAME', 'ADMIN_EMAIL', 'ADMIN_PASSWORD'])
+def test_whitespace_only_admin_value_fails_closed(make_app, name):
+    env = {'SECRET_KEY': TEST_SECRET, 'ADMIN_USERNAME': 'owner',
+           'ADMIN_EMAIL': 'owner@example.com', 'ADMIN_PASSWORD': 'pw'}
+    env[name] = '   '
+    with pytest.raises(RuntimeError, match='ADMIN_'):
+        make_app(**env)
+
+
+def test_admin_email_kept_in_sync(make_app):
+    make_app(SECRET_KEY=TEST_SECRET, ADMIN_USERNAME='owner',
+             ADMIN_EMAIL='old@example.com', ADMIN_PASSWORD='pw')
+    app = make_app(ADMIN_EMAIL='new@example.com')
+    with app.app_context():
+        assert User.query.filter_by(username='owner').one().email == 'new@example.com'
+
+
+def test_admin_email_clash_fails_closed_without_values(make_app):
+    app = make_app(SECRET_KEY=TEST_SECRET)
+    with app.app_context():
+        from app.models import db
+        other = User(username='someone', email='taken@example.com')
+        other.set_password('x')
+        db.session.add(other)
+        db.session.commit()
+    with pytest.raises(RuntimeError) as exc:
+        make_app(ADMIN_USERNAME='owner', ADMIN_EMAIL='taken@example.com',
+                 ADMIN_PASSWORD='secret-pw')
+    message = str(exc.value)
+    assert 'ADMIN_EMAIL' in message
+    for value in ('taken@example.com', 'owner', 'secret-pw'):
+        assert value not in message
+    assert exc.value.__cause__ is None and exc.value.__context__ is None

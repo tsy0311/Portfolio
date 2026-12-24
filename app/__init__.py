@@ -12,18 +12,27 @@ ADMIN_ENV = ('ADMIN_USERNAME', 'ADMIN_EMAIL', 'ADMIN_PASSWORD')
 def provision_admin():
     """Create or update the single admin account from ADMIN_* env vars.
 
-    Unset: no account is touched. Partly set: refuse to start.
-    The env password is authoritative, so changing it and restarting rotates it.
+    Unset: no account is touched. Partly set or blank: refuse to start.
+    The env values are authoritative: changing ADMIN_PASSWORD or ADMIN_EMAIL
+    and restarting updates the account. Error messages never include values.
     """
-    values = {name: os.environ.get(name) for name in ADMIN_ENV}
+    values = {name: os.environ.get(name, '') for name in ADMIN_ENV}
     if not any(values.values()):
         return
-    if not all(values.values()):
-        raise RuntimeError('Set all of ADMIN_USERNAME, ADMIN_EMAIL and ADMIN_PASSWORD, or none.')
-    user = User.query.filter_by(username=values['ADMIN_USERNAME']).first()
+    if not all(value.strip() for value in values.values()):
+        raise RuntimeError('Set all of ADMIN_USERNAME, ADMIN_EMAIL and ADMIN_PASSWORD '
+                           '(non-blank), or none.')
+    username = values['ADMIN_USERNAME'].strip()
+    email = values['ADMIN_EMAIL'].strip()
+    user = User.query.filter_by(username=username).first()
+    clash = User.query.filter(User.email == email, User.username != username).first()
+    if clash is not None:
+        raise RuntimeError('ADMIN_EMAIL is already used by another account; '
+                           'choose a different ADMIN_EMAIL or remove that account.')
     if user is None:
-        user = User(username=values['ADMIN_USERNAME'], email=values['ADMIN_EMAIL'])
+        user = User(username=username)
         db.session.add(user)
+    user.email = email
     user.set_password(values['ADMIN_PASSWORD'])
     db.session.commit()
 
