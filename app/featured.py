@@ -1,0 +1,21 @@
+"""Featured projects shown on Home and Projects. Edit here; DB projects from the admin dashboard still appear below."""
+FEATURED = [
+    {"title": "StyleVault", "tag": "Mobile · AI", "stack": "Flutter, Dart, Isar, Riverpod, TFLite/ONNX",
+     "problem": "Wardrobe apps upload your photos to the cloud and still can't suggest what to wear.",
+     "built": "Offline-first digital wardrobe with on-device background removal, colour matching, wear tracking and an AI outfit planner. Encrypted local storage, 95 automated tests."},
+    {"title": "Air-suspension controller app", "tag": "IoT · Mobile", "stack": "Arduino, Bluetooth, mobile app (EN / 简体中文)",
+     "problem": "Aftermarket air suspension is controlled with clunky switches and no safety logic.",
+     "built": "Phone app that drives four-corner air suspension through an Arduino over Bluetooth, with presets and safety interlocks."},
+    {"title": "Automated pothole detection (FYP)", "tag": "Computer vision", "stack": "Python, YOLOv8, Tkinter",
+     "problem": "Road defects are reported late and by hand.",
+     "built": "Live YOLOv8 detection of potholes with a desktop UI that logs time and GPS location for each defect."},
+    {"title": "Autobath Detailing & Accessories", "tag": "Business · Co-founder", "stack": "Operations, Shopee e-commerce, marketing, POS",
+     "problem": "Starting a car-detailing business from zero in a crowded market.",
+     "built": "Co-founded and run the business since Oct 2025: Basic/Premium/Ultra packages, pricing, Instagram content and Shopee sales."},
+    {"title": "AI assistants for a CNC factory", "tag": "AI automation", "stack": "LLM agents, email, accounting & purchasing workflows",
+     "problem": "Staff spend hours on repetitive accounting, purchasing, sales and email tasks.",
+     "built": "Department-by-department AI assistants, designed from a survey of each CNC department's daily work."},
+    {"title": "ESP32 builds", "tag": "Hardware", "stack": "ESP32-C3, INMP441 mic, ST7789 display, relays",
+     "problem": "Wanted pocket-sized AI and remote control of my own machines.",
+     "built": "A miniature voice chatbot and a Wi-Fi remote power-on system for my Windows desktop."},
+]

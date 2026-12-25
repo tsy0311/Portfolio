@@ -1,29 +1,16 @@
-body {
-    font-family: Arial, sans-serif;
-}
-
-.jumbotron {
-    background-color: #f8f9fa;
-    padding: 2rem;
-    margin-bottom: 2rem;
-    border-radius: 0.3rem;
-}
-
-.img-fluid-rounded {
-    width: 300px;
-    height: auto;
-}
-
-.card {
-    margin-bottom: 1rem;
-}
-
-.navbar {
-    margin-bottom: 2rem;
-}
-
-.footer {
-    margin-top: 2rem;
-    padding: 1rem 0;
-    background-color: #f8f9fa;
-}
+body{font-family:Inter,system-ui,sans-serif;color:#0b0f1a;background:#fff}
+h1,h2,h3,.navbar-brand{font-family:'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.hero{padding:clamp(2rem,6vw,4.5rem) 0 2rem;border-bottom:2px solid #0b0f1a;margin-bottom:2rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;max-width:18ch}
+.hero .lead{max-width:60ch;color:#4a5262}
+.kicker{color:#1240e0;font-weight:600;margin-bottom:.5rem}
+.cta{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
+.sec{font-size:1.5rem;margin:2rem 0 1rem}.pt{margin-bottom:1.5rem}
+.pgrid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.pcard{border:1px solid #dfe4f2;border-radius:12px;padding:1.25rem;background:#fff}
+.pcard h3{font-size:1.2rem;margin:.4rem 0 .6rem}.pcard img{width:100%;border-radius:8px;margin-bottom:.75rem}
+.ptag{display:inline-block;background:#eef2ff;color:#1240e0;font-size:.8rem;font-weight:600;padding:.15rem .6rem;border-radius:999px}
+.stack{color:#5b6476;font-size:.9rem;margin:0}
+.skills{background:#eef2ff;border-radius:12px;padding:1.25rem 1.5rem;margin:2rem 0}
+.img-fluid-rounded{width:100%;max-width:300px;height:auto;border-radius:12px}
+.navbar{margin-bottom:1rem}

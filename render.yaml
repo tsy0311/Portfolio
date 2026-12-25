@@ -1,7 +1,18 @@
 services:
   - type: web
-    name: my-flask-app
+    name: ads-portfolio
     env: python
-    plan: free  
+    plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn run:app 
+    startCommand: gunicorn run:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        sync: false
